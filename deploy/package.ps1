@@ -22,7 +22,31 @@ Get-ChildItem (Join-Path $stage 'app') -Filter *.pdb | Remove-Item
 Copy-Item (Join-Path $root 'deploy\install.ps1'), (Join-Path $root 'deploy\uninstall.ps1') $stage
 Copy-Item (Join-Path $root 'devices.example.json') (Join-Path $stage 'app')
 Copy-Item (Join-Path $root 'README.md'), (Join-Path $root 'LICENSE'), (Join-Path $root 'THIRD-PARTY-NOTICES.md') $stage
-Copy-Item (Join-Path $root 'licenses') $stage -Recurse
+$stageLicenses = Join-Path $stage 'licenses'
+New-Item -ItemType Directory -Path $stageLicenses -Force | Out-Null
+Copy-Item -Path (Join-Path $root 'licenses\*') -Destination $stageLicenses -Recurse -Force
+
+# Rewrite relative docs/ and image links in the staged copies only; repo files stay relative.
+$repoBase = 'https://github.com/Blackwellcode/UltraLightRgb'
+$blobBase = "$repoBase/blob/main"
+$rawBase = "$repoBase/raw/main"
+$utf8NoBom = New-Object Text.UTF8Encoding($false)
+
+$stagedReadme = Join-Path $stage 'README.md'
+$readme = [IO.File]::ReadAllText($stagedReadme, $utf8NoBom)
+$readme = $readme -replace 'src="(docs/images/[^"]+)"', ('src="' + $rawBase + '/$1"')
+$readme = $readme -replace '!\[([^\]]*)\]\((docs/images/[^)]+)\)', ('![$1](' + $rawBase + '/$2)')
+$readme = $readme -replace '\[([^\]]*)\]\((docs/[^)]+)\)', ('[$1](' + $blobBase + '/$2)')
+[IO.File]::WriteAllText($stagedReadme, $readme, $utf8NoBom)
+
+$stagedExample = Join-Path $stage 'app\devices.example.json'
+$example = [IO.File]::ReadAllText($stagedExample, $utf8NoBom)
+$example = $example -replace '(?<![A-Za-z0-9_/:.-])(docs/[A-Za-z0-9_./-]*[A-Za-z0-9_-])', ($blobBase + '/$1')
+[IO.File]::WriteAllText($stagedExample, $example, $utf8NoBom)
+
+foreach ($req in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'licenses\LGPL-2.1.txt') {
+    if (-not (Test-Path -LiteralPath (Join-Path $stage $req))) { throw "Missing in package stage: $req" }
+}
 
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()

@@ -35,6 +35,20 @@ public sealed class PaletteTests : IDisposable
     }
 
     [Fact]
+    public void Own_colours_replace_the_scale_and_leave_the_alarm_alone()
+    {
+        Pal.Configure(Scale(85, 20, 90) with { ScaleColours = "#000000 #FFFFFF" });
+        using var classic = ThemeCatalog.Create("klassik");
+        using var clock = ThemeCatalog.Create("uhr");
+        Assert.Equal(Color.FromArgb(0, 0, 0).ToArgb(), Pal.Gauge(20).ToArgb());
+        Assert.Equal(Color.FromArgb(127, 127, 127).ToArgb(), classic.Led(LedSource.Cpu, 55).A.ToArgb());
+        Assert.Equal(Pal.Alarm.ToArgb(), clock.Led(LedSource.Cpu, 86).A.ToArgb());
+
+        Pal.Configure(UserSettings.Default);
+        Assert.Equal(Color.FromArgb(0, 200, 255).ToArgb(), Pal.Gauge(20).ToArgb());
+    }
+
+    [Fact]
     public void Configured_alarm_threshold_applies()
     {
         Pal.Configure(Scale(75, 20, 95));

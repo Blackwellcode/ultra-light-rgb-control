@@ -166,12 +166,42 @@ public sealed class Scene : IDisposable
 
 public static class Pal
 {
-    private sealed record Limits(float ScaleMin, float ScaleMax, float Alarm);
+    private sealed record Limits(float ScaleMin, float ScaleMax, float Alarm, Color[] Colours);
 
     // swapped as a whole, so a reader on another thread never sees half an update
     private static volatile Limits _limits = Of(UserSettings.Default);
 
-    private static Limits Of(UserSettings s) => new(s.ScaleMinC, s.ScaleMaxC, s.AlarmC);
+    private static Limits Of(UserSettings s) => new(
+        s.ScaleMinC, s.ScaleMaxC, s.AlarmC, TryParseColours(s.ScaleColours, out var own) ? own : []);
+
+    /// <summary>Colour sets the switcher offers; settings.json takes any other colours as well.</summary>
+    public static readonly (string Title, string Colours)[] ScaleSets =
+    [
+        ("Standard", ""),
+        ("Ice", "#1B3BFF #21C7FF #E8FBFF"),
+        ("Aurora", "#00E5A0 #3D7BFF #C04DFF"),
+        ("Ember", "#5A0A00 #E03A00 #FFC24A"),
+        ("Synthwave", "#2DE2E6 #7A3CFF #FF3FA4"),
+    ];
+
+    /// <summary>Empty text is valid and means the built-in colours.</summary>
+    public static bool TryParseColours(string text, out Color[] colours)
+    {
+        colours = [];
+        if (text.Length == 0) return true;
+        string[] parts = text.Split(' ');
+        if (parts.Length is < 2 or > 6) return false;
+        var parsed = new Color[parts.Length];
+        for (int i = 0; i < parts.Length; i++)
+        {
+            string p = parts[i];
+            if (p.Length != 7 || p[0] != '#' || !p[1..].All(char.IsAsciiHexDigit)) return false;
+            int rgb = Convert.ToInt32(p[1..], 16);
+            parsed[i] = Color.FromArgb(rgb >> 16, rgb >> 8 & 0xFF, rgb & 0xFF);
+        }
+        colours = parsed;
+        return true;
+    }
 
     /// <summary>Takes over colour scale and alarm threshold from the user settings.</summary>
     public static void Configure(UserSettings s) => _limits = Of(s);
@@ -202,6 +232,8 @@ public static class Pal
 
     public static Color Scale(float pos)
     {
+        var own = _limits.Colours;
+        if (own.Length > 0) return Ramp(pos, own);
         for (int i = 1; i < ScaleStops.Length; i++)
         {
             var (p1, c1) = ScaleStops[i];

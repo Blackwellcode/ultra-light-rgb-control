@@ -80,6 +80,12 @@ try {
         if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force -Confirm:$false }
         New-Item -ItemType Directory -Path $staging -Force -Confirm:$false | Out-Null
         Copy-Item -Path (Join-Path $Source '*') -Destination $staging -Recurse -Force -Confirm:$false
+        # uninstall.ps1 sits next to install.ps1 (in the release zip and in deploy\), not in $Source
+        $uninstallSource = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'uninstall.ps1'
+        if (-not (Test-Path -LiteralPath $uninstallSource)) {
+            throw "uninstall.ps1 not found next to install.ps1: $uninstallSource"
+        }
+        Copy-Item -LiteralPath $uninstallSource -Destination (Join-Path $staging 'uninstall.ps1') -Force -Confirm:$false
     }
 
     # 2. Stop the service and the switcher: an open switcher window locks its DLL
