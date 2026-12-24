@@ -19,8 +19,9 @@ public sealed class WaermebandTheme : ITheme
 
     private static Color Heat(float tempC) => Pal.Iron(Pal.Pos(tempC));
 
-    public LedLook Led(LedSource source, float tempC) =>
-        new(Pal.Iron(Pal.Pos(tempC) + 0.3f), Pal.Iron(Pal.Pos(tempC) - 0.3f), 3);
+    public LedLook Led(LedSource source, float tempC) => tempC >= Pal.AlarmC
+        ? new LedLook(Pal.Alarm)
+        : new(Pal.Iron(Pal.Pos(tempC) + 0.3f), Pal.Iron(Pal.Pos(tempC) - 0.3f), 3);
 
     private void Band(Scene s, float y0, float[] temps, float[] loads, LinearGradientBrush fade, string label, float? now, float? load)
     {
@@ -37,7 +38,7 @@ public sealed class WaermebandTheme : ITheme
         }
         g.FillRectangle(fade, 0, y0, 170, BandH);
         s.Text(label, _label, now is { } v ? Heat(v) : Color.Gray, 10, y0 + 8);
-        s.Text(Scene.Deg(now), _big, Color.FromArgb(232, 236, 244), 8, y0 + 24);
+        s.Text(Scene.Deg(now), _big, now >= Pal.AlarmC ? Pal.Alarm : Color.FromArgb(232, 236, 244), 8, y0 + 24);
         s.Text(Scene.Pct(load), _label, Color.FromArgb(232, 236, 244), 90, y0 + 8);
     }
 

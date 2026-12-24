@@ -17,7 +17,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Links in the packaged README point to GitHub, so they work outside the repository.
 
 ### Fixed
-- Classic and the gauges of Hologram turn to the alarm colour from the alarm threshold on, like every other theme.
+- Classic, Heat Band and the gauges of Hologram turn to the alarm colour from the alarm threshold on. Now every theme shows it on the LEDs.
 - Settings are read again after a failed read, for example while another program has the file locked.
 - `SHA256SUMS` uses LF line endings, so `sha256sum -c` accepts it.
 

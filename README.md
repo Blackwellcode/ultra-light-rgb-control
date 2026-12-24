@@ -18,7 +18,7 @@ and sensors do not.
   simulation and a system view with pump, fans, RAM and VRAM.
 - **LEDs follow the theme and the temperature.** Each theme brings its own colours; they shift as the
   CPU or GPU heats up, and from the alarm temperature (85 °C unless you change it) every theme turns
-  to an alarm colour.
+  the LEDs to an alarm colour.
 - **Settings without a resident app.** The window in the Start menu picks themes with a live preview
   of your real readings, sets brightness per LED group, the colour scale, the pump sensor, a night
   window and a gaming automatic. Close it and nothing of it keeps running.
@@ -144,7 +144,7 @@ Everything a user may change is set in the **Ultra Light RGB Control** window an
 | Brightness | 0-100 % per group (cooler header, board, GPU, OpenRGB) | 0 switches a group off |
 | Colour scale | cold end 0-60 °C, hot end 50-110 °C, at least 20 °C apart | where the theme colours start and end |
 | Scale colours | Standard, Ice, Aurora, Ember, Synthwave, or your own | used by Classic, Clock, Minimal and System on the LCD and the LEDs, and by Hologram on the LCD |
-| Alarm | 70-100 °C | from here every theme shows the alarm colour |
+| Alarm | 70-100 °C | from here every theme turns the LEDs to the alarm colour |
 | Pump sensor | a board fan header, e.g. `Fan #7` | shown by the System theme, warning below 500 RPM |
 | Night window | from/to (may span midnight), brightness, optional theme | calmer at night |
 | Gaming automatic | GPU load 30-100 %, hold time 5-300 s, theme | switches while the graphics card is busy, ignores short spikes |

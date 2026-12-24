@@ -91,6 +91,21 @@ public sealed class PaletteTests : IDisposable
         Assert.NotEqual(Pal.Alarm.ToArgb(), classic.Led(LedSource.Cpu, 84).A.ToArgb());
     }
 
+    [Fact]
+    public void Every_theme_turns_the_leds_to_the_alarm_colour()
+    {
+        Pal.Configure(UserSettings.Default);
+        foreach (var (id, _, create) in ThemeCatalog.All)
+        {
+            using var theme = create();
+            foreach (var source in Enum.GetValues<LedSource>())
+            {
+                Assert.True(Pal.Alarm.ToArgb() == theme.Led(source, 85).A.ToArgb(), $"{id} {source} at the threshold");
+                Assert.True(Pal.Alarm.ToArgb() != theme.Led(source, 60).A.ToArgb(), $"{id} {source} below it");
+            }
+        }
+    }
+
     private static int RedPixels(string theme, float temp)
     {
         using var r = new Renderer(Scene.W, Scene.H, theme);
