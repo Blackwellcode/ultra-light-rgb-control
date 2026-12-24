@@ -71,6 +71,7 @@ public sealed class SettingsTests : IDisposable
             ScaleMaxC = 90,
             Night = new NightSettings { Enabled = true, From = "22:30", To = "06:45", Brightness = 5, Theme = "nachtwache" },
             Auto = new AutoSettings { Enabled = true, GpuLoad = 70, HoldSeconds = 20, Theme = "inferno" },
+            ScaleColours = "#112233 #AABBCC",
             PumpFan = "Fan #7",
         };
         string path = Path.Combine(_dir, "settings.json");
@@ -107,6 +108,11 @@ public sealed class SettingsTests : IDisposable
     [InlineData("""{ "auto": { "holdSeconds": 1 } }""", "auto.holdSeconds")]
     [InlineData("""{ "auto": { "theme": "" } }""", "auto.theme")]
     [InlineData("""{ "night": null }""", "night")]
+    [InlineData("""{ "scaleColours": null }""", "scaleColours")]
+    [InlineData("""{ "scaleColours": "#112233" }""", "scaleColours")]
+    [InlineData("""{ "scaleColours": "#112233  #445566" }""", "scaleColours")]
+    [InlineData("""{ "scaleColours": "#11223G #445566" }""", "scaleColours")]
+    [InlineData("""{ "scaleColours": "#111111 #222222 #333333 #444444 #555555 #666666 #777777" }""", "scaleColours")]
     [InlineData("""{ "pumpFan": "Fan <script>" }""", "pumpFan")]
     [InlineData("""{ "pumpFan": "Fan #77777777777777777777777777777777777777777" }""", "pumpFan")]
     public void Out_of_range_value_rejects_the_file_and_names_the_key(string json, string key)
@@ -163,5 +169,26 @@ public sealed class SettingsTests : IDisposable
         var s = Load(link, out var problem);
         Assert.Equal(UserSettings.Default, s);
         Assert.Contains("link", problem);
+    }
+
+    [Fact]
+    public void Failed_load_is_retried_on_the_next_poll()
+    {
+        string path = Write("""{ "alarmC": 77 }""");
+        var expected = UserSettings.Default with { AlarmC = 77 };
+        int calls = 0;
+        var watch = new Program.SettingsWatch(path, (string p, out string? problem) =>
+        {
+            calls++;
+            if (calls == 1) throw new IOException("locked");
+            return UserSettings.Load(p, out problem);
+        });
+
+        Assert.False(watch.Poll(out _));
+        Assert.True(watch.Poll(out var loaded));
+        Assert.Equal(expected, loaded);
+        Assert.Equal(2, calls);
+        Assert.False(watch.Poll(out _));
+        Assert.Equal(2, calls);
     }
 }

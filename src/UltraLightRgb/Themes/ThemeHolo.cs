@@ -109,13 +109,13 @@ public sealed class HologrammTheme : ITheme
         const float start = 120, sweep = 300;
         Arc(g, 90, 8, Color.FromArgb(22, 58, 74), start, sweep);
         Arc(g, 77, 6, Color.FromArgb(22, 58, 74), start, sweep);
-        Arc(g, 90, 15, Color.FromArgb(60, Pal.Gauge(cpu)), start, sweep * Pal.Pos(cpu));
-        Arc(g, 90, 8, Pal.Gauge(cpu), start, sweep * Pal.Pos(cpu));
-        Arc(g, 77, 6, Pal.Gauge(gpu), start, sweep * Pal.Pos(gpu));
+        Arc(g, 90, 15, Color.FromArgb(60, Pal.Shown(cpu)), start, sweep * Pal.Pos(cpu));
+        Arc(g, 90, 8, Pal.Shown(cpu), start, sweep * Pal.Pos(cpu));
+        Arc(g, 77, 6, Pal.Shown(gpu), start, sweep * Pal.Pos(gpu));
 
         s.Text("CPU", _mid, accent, Cx, Cy - 44, StringAlignment.Center);
         s.Text(Scene.Deg(s.Now.CpuTemp), _big, Color.White, Cx + 3, Cy + 2, StringAlignment.Center, StringAlignment.Center);
-        s.Text($"GPU {Scene.Deg(s.Now.GpuTemp)}", _mid, Pal.Gauge(gpu), Cx, Cy + 32, StringAlignment.Center);
+        s.Text($"GPU {Scene.Deg(s.Now.GpuTemp)}", _mid, Pal.Shown(gpu), Cx, Cy + 32, StringAlignment.Center);
 
         LoadColumn(g, 16, s.CpuLoad, accent);
         LoadColumn(g, Scene.W - 28, s.GpuLoad, accent);

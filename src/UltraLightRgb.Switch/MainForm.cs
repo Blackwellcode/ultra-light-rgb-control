@@ -41,6 +41,7 @@ internal sealed class MainForm : Form
     private readonly Slider _alarm = new() { Minimum = 70, Maximum = 100, Format = v => $"{v} °C" };
     private readonly Slider _scaleMin = new() { Minimum = 0, Maximum = 60, Format = v => $"{v} °C" };
     private readonly Slider _scaleMax = new() { Minimum = 50, Maximum = 110, Format = v => $"{v} °C" };
+    private readonly Picker _scaleColours = new();
     private readonly ScaleBar _scaleBar = new();
     private readonly ChoiceList _pump = new();
 
@@ -80,7 +81,7 @@ internal sealed class MainForm : Form
         BuildSidebar();
         AddPage("Themes", "Pick what the LCD shows. Your LEDs take on its colours.", BuildThemes());
         AddPage("Lighting", "Brightness per group. Your LEDs follow within a second.", BuildLighting());
-        AddPage("Display", "Temperature colours of every theme, and the pump sensor.", BuildDisplay());
+        AddPage("Display", "Temperature scale, its colours, and the pump sensor.", BuildDisplay());
         AddPage("Night & Auto", "Calmer at night, louder while you play.", BuildNight());
         AddPage("Status", "What the service reports right now.", BuildStatus());
         ShowPage(0);
@@ -279,12 +280,19 @@ internal sealed class MainForm : Form
     {
         var page = new Panel();
         Section(page, ContentTop, "Temperature colours");
-        var scale = NewGroup(page, ContentTop + 26, 96, 56, 56, 56);
+        var scale = NewGroup(page, ContentTop + 26, 92, 48, 48, 48, 48);
         _scaleBar.SetBounds(20, 14, scale.Width - 40, 72);
         scale.Controls.Add(_scaleBar);
-        Row(scale, 96, 56, "Cold end", null, _scaleMin, 420);
-        Row(scale, 152, 56, "Hot end", null, _scaleMax, 420);
-        Row(scale, 208, 56, "Alarm from", null, _alarm, 420);
+        Row(scale, 92, 48, "Colours", null, _scaleColours, 240);
+        Row(scale, 140, 48, "Cold end", null, _scaleMin, 420);
+        Row(scale, 188, 48, "Hot end", null, _scaleMax, 420);
+        Row(scale, 236, 48, "Alarm from", null, _alarm, 420);
+        _scaleColours.AccessibleName = "Scale colours";
+        foreach (var (title, colours) in Pal.ScaleSets) _scaleColours.Add(colours, title);
+        // colours typed into settings.json stay selectable next to the sets
+        string own = _model.Settings.ScaleColours;
+        if (Pal.ScaleSets.All(s => s.Colours != own)) _scaleColours.Add(own, "From settings.json");
+        _scaleColours.Changed += (_, _) => Change(s => s with { ScaleColours = _scaleColours.Selected });
         _scaleMin.AccessibleName = "Colour scale cold end";
         _scaleMax.AccessibleName = "Colour scale hot end";
         _alarm.AccessibleName = "Alarm temperature";
@@ -292,7 +300,7 @@ internal sealed class MainForm : Form
         _scaleMax.ValueChanged += (_, _) => Change(s => s with { ScaleMaxC = _scaleMax.Value });
         _alarm.ValueChanged += (_, _) => Change(s => s with { AlarmC = _alarm.Value });
 
-        int pumpY = ContentTop + 26 + 264 + 28;
+        int pumpY = ContentTop + 26 + 284 + 20;
         Section(page, pumpY, "Pump sensor");
         _pump.SetBounds(Pad, pumpY + 26, W, ChoiceList.RowH * 4);
         _pump.AccessibleName = "Pump fan header";
@@ -377,6 +385,7 @@ internal sealed class MainForm : Form
         _alarm.Value = s.AlarmC;
         _scaleMin.Value = s.ScaleMinC;
         _scaleMax.Value = s.ScaleMaxC;
+        _scaleColours.Selected = s.ScaleColours;
         _pump.Selected = s.PumpFan;
         _nightOn.On = s.Night.Enabled;
         _nightFrom.Minutes = Minutes(s.Night.From);
@@ -603,7 +612,7 @@ internal sealed class ScaleBar : DarkControl
             for (int px = 4; px < Width - 4; px++)
             {
                 float t = Lo + (px - 4) / (float)(Width - 8) * (Hi - Lo);
-                using var pen = new Pen(Pal.IsAlarm(t) ? Pal.Alarm : Pal.Gauge(t));
+                using var pen = new Pen(Pal.Shown(t));
                 g.DrawLine(pen, px, y, px, y + h);
             }
             g.ResetClip();

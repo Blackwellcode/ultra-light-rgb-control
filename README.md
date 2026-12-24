@@ -6,6 +6,10 @@ CPU and GPU temperature on your AIO's LCD and on your RGB lighting, from a singl
 for Windows. No vendor suite, no tray icon, no account, no telemetry, nothing that stays in memory
 except the one service.
 
+Native drivers cover only the Thermalright AIO LCD `0416:5302`, the ASUS AURA USB controller
+`0B05:19AF`, and the MSI RTX 5070 Gaming Trio GPU RGB. Other LED devices go through OpenRGB; LCDs
+and sensors do not.
+
 ![Themes](docs/images/themes-overview.png)
 
 ## What it does
@@ -14,7 +18,7 @@ except the one service.
   simulation and a system view with pump, fans, RAM and VRAM.
 - **LEDs follow the theme and the temperature.** Each theme brings its own colours; they shift as the
   CPU or GPU heats up, and from the alarm temperature (85 °C unless you change it) every theme turns
-  to an alarm colour.
+  the LEDs to an alarm colour.
 - **Settings without a resident app.** The window in the Start menu picks themes with a live preview
   of your real readings, sets brightness per LED group, the colour scale, the pump sensor, a night
   window and a gaming automatic. Close it and nothing of it keeps running.
@@ -64,7 +68,7 @@ The switcher window is not counted: it only runs while you have it open.
 | LCD | Thermalright AIO display `0416:5302` (320x240) | verified |
 | Mainboard RGB | ASUS AURA USB `0B05:19AF` (ROG STRIX B650E-F) | verified on this board |
 | GPU RGB | MSI RTX 5070 Gaming Trio | verified, other cards are refused |
-| Anything else | every device [OpenRGB](https://openrgb.org) supports, through its SDK server | experimental |
+| Other LED devices | LED devices [OpenRGB](https://openrgb.org) supports, through its SDK server; LEDs only, no LCDs or sensors | experimental |
 
 Details, test notes and how to add a device: [docs/devices.md](docs/devices.md).
 
@@ -83,14 +87,23 @@ Details, test notes and how to add a device: [docs/devices.md](docs/devices.md).
    Check the hash, then extract the zip:
 
    ```powershell
-   (Get-FileHash .\UltraLightRgb-<version>-win-x64.zip -Algorithm SHA256).Hash   # must match SHA256SUMS
+   (Get-FileHash .\UltraLightRgb-<version>-win-x64.zip -Algorithm SHA256).Hash
    ```
 
-2. Open PowerShell **as administrator** in the extracted folder and run:
+   Compare the output with the entry for the zip in `SHA256SUMS` (ignoring case) and only continue
+   if they match. The executables inside the zip are not code-signed, so Windows SmartScreen may
+   show a warning.
+
+2. Open PowerShell **as administrator** in the extracted folder and preview the installation:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\install.ps1 -WhatIf
+   ```
+
+   Then install:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\install.ps1
-   powershell -ExecutionPolicy Bypass -File .\install.ps1 -WhatIf   # only show what would change
    ```
 
 This copies the app to `C:\Program Files\UltraLightRgb`, registers the scheduled task
@@ -103,7 +116,14 @@ must not contain junctions or symbolic links; otherwise the installer stops, bec
 prepared by another user could redirect what the SYSTEM service writes. Coming from the
 predecessor TrLcd: add `-MigrateTrLcd` to remove its task and take over its theme.
 
-To remove it: `.\uninstall.ps1` (add `-RemoveData` to also delete configuration and logs).
+To remove it, run the copy that the installer puts in the install folder, from elevated PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\UltraLightRgb\uninstall.ps1"
+```
+
+Add `-RemoveData` to also delete configuration and logs in `C:\ProgramData\UltraLightRgb`. Running it
+from there also removes that copy and its folder.
 
 ## Update
 
@@ -123,10 +143,18 @@ Everything a user may change is set in the **Ultra Light RGB Control** window an
 | :--- | :--- | :--- |
 | Brightness | 0-100 % per group (cooler header, board, GPU, OpenRGB) | 0 switches a group off |
 | Colour scale | cold end 0-60 °C, hot end 50-110 °C, at least 20 °C apart | where the theme colours start and end |
-| Alarm | 70-100 °C | from here every theme shows the alarm colour |
+| Scale colours | Standard, Ice, Aurora, Ember, Synthwave, or your own | used by Classic, Clock, Minimal and System on the LCD and the LEDs, and by Hologram on the LCD |
+| Alarm | 70-100 °C | from here every theme turns the LEDs to the alarm colour |
 | Pump sensor | a board fan header, e.g. `Fan #7` | shown by the System theme, warning below 500 RPM |
 | Night window | from/to (may span midnight), brightness, optional theme | calmer at night |
 | Gaming automatic | GPU load 30-100 %, hold time 5-300 s, theme | switches while the graphics card is busy, ignores short spikes |
+
+For your own scale colours, put 2 to 6 of them from cold to hot into `settings.json`; the window then
+lists them as *From settings.json*:
+
+```json
+{ "scaleColours": "#0B3D91 #19D3C5 #FFD166 #FF5A5F" }
+```
 
 Which theme is shown: a theme pinned with `--theme` wins, then the gaming automatic, then the night
 window, then your choice. The Status page of the window tells which one applies and why.

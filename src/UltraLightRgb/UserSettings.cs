@@ -69,6 +69,11 @@ public sealed record UserSettings
     /// <summary>Temperature at the hot end of the colour scale.</summary>
     public int ScaleMaxC { get; init; } = 95;
 
+    /// <summary>
+    /// Own colours of the scale from cold to hot: 2 to 6 "#RRGGBB" separated by spaces; empty: the built-in ones.
+    /// </summary>
+    public string ScaleColours { get; init; } = "";
+
     public NightSettings Night { get; init; } = new();
 
     public AutoSettings Auto { get; init; } = new();
@@ -166,6 +171,7 @@ public sealed record UserSettings
             ?? Range("scaleMinC", ScaleMinC, 0, 60)
             ?? Range("scaleMaxC", ScaleMaxC, 50, 110)
             ?? (ScaleMaxC - ScaleMinC < 20 ? $"scale {ScaleMinC}..{ScaleMaxC} is narrower than 20 degrees" : null)
+            ?? (ScaleColours is not null && Pal.TryParseColours(ScaleColours, out _) ? null : "scaleColours must be empty or 2 to 6 colours like \"#00C8FF #FF3C3C\"")
             ?? (IsTime(Night.From) ? null : $"night.from \"{Night.From}\" is not HH:mm")
             ?? (IsTime(Night.To) ? null : $"night.to \"{Night.To}\" is not HH:mm")
             ?? Range("night.brightness", Night.Brightness, 0, 100)

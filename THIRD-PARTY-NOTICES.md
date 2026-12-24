@@ -9,6 +9,7 @@ following work. Licence texts are in the `licenses` folder.
 | :--- | :--- | :--- | :--- |
 | HidSharp 2.6.4 (James F. Bellinger) | USB HID access to the LCD and the AURA controller | Apache-2.0 | <https://software.seekye.com/hidsharp> |
 | LibreHardwareMonitorLib 0.9.6 | CPU and GPU temperature and load | MPL-2.0 | <https://github.com/LibreHardwareMonitor/LibreHardwareMonitor> |
+| PawnIO.Modules (embedded in LibreHardwareMonitorLib) | low-level hardware access modules | LGPL-2.1 (see `licenses/LGPL-2.1.txt`) | <https://github.com/namazso/PawnIO.Modules> |
 | BlackSharp.Core 1.0.7 | dependency of LibreHardwareMonitorLib | MPL-2.0 | <https://github.com/Blacktempel/BlackSharp> |
 | DiskInfoToolkit 1.1.2 | dependency of LibreHardwareMonitorLib | MPL-2.0 | <https://github.com/Blacktempel/DiskInfoToolkit> |
 | RAMSPDToolkit-NDD 1.4.2 | dependency of LibreHardwareMonitorLib | MPL-2.0 | <https://github.com/Blacktempel/RAMSPDToolkit> |
@@ -16,6 +17,8 @@ following work. Licence texts are in the `licenses` folder.
 | System.Drawing.Common, Microsoft.Win32.SystemEvents, System.CodeDom, System.IO.Ports, System.Management, System.Threading.AccessControl (Microsoft) | rendering, sensors | MIT | <https://github.com/dotnet/runtime>, <https://github.com/dotnet/winforms> |
 
 The MPL-2.0 libraries are used unmodified; their source code is available at the links above.
+PawnIO.Modules are embedded by LibreHardwareMonitorLib and licensed under LGPL-2.1 (see
+`licenses/LGPL-2.1.txt`); their source code is available at the link above.
 
 ## Protocol knowledge
 

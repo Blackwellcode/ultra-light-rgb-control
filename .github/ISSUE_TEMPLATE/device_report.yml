@@ -1,0 +1,38 @@
+name: Report a device
+description: Share hardware details and --devices output to report a device or request support.
+title: "[Device]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting hardware details. Do **not** paste secrets, tokens, passwords,
+        or other private data into this issue.
+
+        Stop the `UltraLightRgb` scheduled task before running `UltraLightRgb.exe --devices`
+        if you also run other diagnostic commands.
+
+  - type: input
+    id: manufacturer_model
+    attributes:
+      label: Manufacturer and model
+      description: Device manufacturer, exact product name, and hardware revision or firmware version if known.
+      placeholder: e.g. <manufacturer> <exact model> (<revision or firmware version>)
+    validations:
+      required: true
+
+  - type: textarea
+    id: devices_output
+    attributes:
+      label: Output of UltraLightRgb.exe --devices
+      description: Paste the full output of `UltraLightRgb.exe --devices`. Remove any personal paths or secrets before submitting.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional details
+      description: Optional notes such as connection type (USB HID, GPU, OpenRGB), Windows version, or OpenRGB identification.
+    validations:
+      required: false

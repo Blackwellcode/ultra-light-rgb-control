@@ -288,11 +288,23 @@ internal static class Program
     }
 
     /// <summary>Notices a changed or deleted settings.json through its timestamp, like <see cref="ThemeWatch"/>.</summary>
-    private sealed class SettingsWatch
+    internal sealed class SettingsWatch
     {
+        internal delegate UserSettings SettingsLoader(string path, out string? problem);
+
+        private readonly string _path;
+        private readonly SettingsLoader _load;
         private readonly LogThrottle _errors = new(60_000);
         private DateTime _stamp = DateTime.MinValue;
         private bool _first = true;
+
+        public SettingsWatch() : this(UserSettings.DefaultPath, UserSettings.Load) { }
+
+        internal SettingsWatch(string path, SettingsLoader load)
+        {
+            _path = path;
+            _load = load;
+        }
 
         public string? Problem { get; private set; }
 
@@ -301,14 +313,14 @@ internal static class Program
             settings = _settings;
             try
             {
-                var info = new FileInfo(UserSettings.DefaultPath);
+                var info = new FileInfo(_path);
                 // a deleted file counts as a change back to the defaults
                 var stamp = info.Exists ? info.LastWriteTimeUtc : DateTime.MinValue;
                 if (stamp == _stamp && !_first) return false;
+                settings = _load(_path, out var problem);
                 bool first = _first;
                 _first = false;
                 _stamp = stamp;
-                settings = UserSettings.Load(UserSettings.DefaultPath, out var problem);
                 if (problem is not null && problem != Problem) Log.Write($"Settings rejected, defaults in use: {problem}");
                 else if (problem is null && info.Exists) Log.Write("Settings loaded");
                 else if (problem is null && !first) Log.Write("Settings file removed, defaults in use");

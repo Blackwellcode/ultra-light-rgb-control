@@ -12,9 +12,9 @@ internal static class InfoStyle
     public static readonly Color Track = Color.FromArgb(28, 32, 44);
     public static readonly Color Hair = Color.FromArgb(34, 38, 50);
 
-    public static Color Temp(float? t) => t is { } v ? (Pal.IsAlarm(v) ? Pal.Alarm : Pal.Gauge(v)) : Label;
+    public static Color Temp(float? t) => t is { } v ? Pal.Shown(v) : Label;
 
-    public static LedLook Led(float tempC) => new(Pal.IsAlarm(tempC) ? Pal.Alarm : Pal.Gauge(tempC));
+    public static LedLook Led(float tempC) => new(Pal.Shown(tempC));
 
     public static string Num(float v) => v.ToString("0", CultureInfo.InvariantCulture);
 }

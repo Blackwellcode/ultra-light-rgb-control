@@ -4,8 +4,22 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+### Added
+- Scale colours: pick Ice, Aurora, Ember or Synthwave on the Display page, or put 2 to 6 own colours into `settings.json` (`scaleColours`). Classic, Clock, Minimal and System use them on the LCD and the LEDs, Hologram on the LCD; the alarm colour stays red.
+- `uninstall.ps1` is copied to the install folder, so uninstalling no longer needs the downloaded zip.
+- Releases contain the licence texts of the embedded components, including LGPL-2.1 for PawnIO.Modules.
+- `SECURITY.md` and an issue form for reporting devices.
+
+### Changed
+- README names the exact supported hardware and explains the unsigned executables, the checksum and the `-WhatIf` preview.
+- Links in the packaged README point to GitHub, so they work outside the repository.
+
 ### Fixed
-- `SHA256SUMS` is written with an LF line ending, so `sha256sum -c SHA256SUMS` works on Linux and in Git Bash. The 0.2.0 file has CRLF; compare the hash by hand there.
+- Classic, Heat Band and the gauges of Hologram turn to the alarm colour from the alarm threshold on. Now every theme shows it on the LEDs.
+- Settings are read again after a failed read, for example while another program has the file locked.
+- `SHA256SUMS` uses LF line endings, so `sha256sum -c` accepts it.
 
 ## [0.2.0] - 2026-11-14
 
