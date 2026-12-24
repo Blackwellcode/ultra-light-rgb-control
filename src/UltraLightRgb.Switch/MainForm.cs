@@ -612,7 +612,7 @@ internal sealed class ScaleBar : DarkControl
             for (int px = 4; px < Width - 4; px++)
             {
                 float t = Lo + (px - 4) / (float)(Width - 8) * (Hi - Lo);
-                using var pen = new Pen(Pal.IsAlarm(t) ? Pal.Alarm : Pal.Gauge(t));
+                using var pen = new Pen(Pal.Shown(t));
                 g.DrawLine(pen, px, y, px, y + h);
             }
             g.ResetClip();

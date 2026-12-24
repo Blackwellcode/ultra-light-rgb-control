@@ -48,6 +48,62 @@ public sealed class PaletteTests : IDisposable
         Assert.Equal(Color.FromArgb(0, 200, 255).ToArgb(), Pal.Gauge(20).ToArgb());
     }
 
+    private static Color ArcStart(Renderer r)
+    {
+        r.Draw();
+        using var frame = r.Snapshot();
+        // middle of the first segments of the CPU arc: centre (W/4, 80), radius 58, 140 degrees
+        double a = 140 * Math.PI / 180;
+        return frame.GetPixel((int)Math.Round(Scene.W * 0.25 + 58 * Math.Cos(a)), (int)Math.Round(80 + 58 * Math.Sin(a)));
+    }
+
+    private static void AssertClose(Color expected, Color actual) =>
+        Assert.True(Math.Abs(expected.R - actual.R) + Math.Abs(expected.G - actual.G) + Math.Abs(expected.B - actual.B) < 40,
+            $"expected about {expected}, got {actual}");
+
+    [Fact]
+    public void Classic_arc_follows_new_colours_and_the_alarm_while_the_theme_stays_active()
+    {
+        Pal.Configure(UserSettings.Default);
+        using var r = new Renderer(Scene.W, Scene.H, "klassik");
+        r.Sample(new Readings(70, 10, 50, 10));
+        AssertClose(Pal.Scale(0.02f), ArcStart(r));
+
+        Pal.Configure(UserSettings.Default with { ScaleColours = "#C04DFF #FFFFFF" });
+        AssertClose(Color.FromArgb(0xC0, 0x4D, 0xFF), ArcStart(r));
+
+        r.Sample(new Readings(86, 10, 50, 10));
+        AssertClose(Pal.Alarm, ArcStart(r));
+    }
+
+    [Fact]
+    public void Every_theme_shows_the_alarm_whatever_the_scale_colours_are()
+    {
+        // green scale: any strong red on the display can only come from the alarm
+        Pal.Configure(UserSettings.Default with { ScaleColours = "#00FF00 #00FF00" });
+        foreach (string id in (string[])["klassik", "hologramm"])
+        {
+            Assert.Equal(0, RedPixels(id, 60));
+            Assert.True(RedPixels(id, 90) > 200, id);
+        }
+        using var classic = ThemeCatalog.Create("klassik");
+        Assert.Equal(Pal.Alarm.ToArgb(), classic.Led(LedSource.Cpu, 85).A.ToArgb());
+        Assert.NotEqual(Pal.Alarm.ToArgb(), classic.Led(LedSource.Cpu, 84).A.ToArgb());
+    }
+
+    private static int RedPixels(string theme, float temp)
+    {
+        using var r = new Renderer(Scene.W, Scene.H, theme);
+        r.Sample(new Readings(temp, 10, temp, 10));
+        r.Draw();
+        using var frame = r.Snapshot();
+        int n = 0;
+        for (int y = 0; y < frame.Height; y++)
+            for (int x = 0; x < frame.Width; x++)
+                if (frame.GetPixel(x, y) is { R: > 200, G: < 80, B: < 80 }) n++;
+        return n;
+    }
+
     [Fact]
     public void Configured_alarm_threshold_applies()
     {

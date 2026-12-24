@@ -117,8 +117,13 @@ prepared by another user could redirect what the SYSTEM service writes. Coming f
 predecessor TrLcd: add `-MigrateTrLcd` to remove its task and take over its theme.
 
 To remove it, run the copy that the installer puts in the install folder, from elevated PowerShell:
-`C:\Program Files\UltraLightRgb\uninstall.ps1` (add `-RemoveData` to also delete configuration and
-logs in `C:\ProgramData\UltraLightRgb`). Running it from there also removes that copy and its folder.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\UltraLightRgb\uninstall.ps1"
+```
+
+Add `-RemoveData` to also delete configuration and logs in `C:\ProgramData\UltraLightRgb`. Running it
+from there also removes that copy and its folder.
 
 ## Update
 
@@ -138,7 +143,7 @@ Everything a user may change is set in the **Ultra Light RGB Control** window an
 | :--- | :--- | :--- |
 | Brightness | 0-100 % per group (cooler header, board, GPU, OpenRGB) | 0 switches a group off |
 | Colour scale | cold end 0-60 °C, hot end 50-110 °C, at least 20 °C apart | where the theme colours start and end |
-| Scale colours | Standard, Ice, Aurora, Ember, Synthwave, or your own | used by Classic, Hologram, Clock, Minimal and System, on the LCD and the LEDs |
+| Scale colours | Standard, Ice, Aurora, Ember, Synthwave, or your own | used by Classic, Clock, Minimal and System on the LCD and the LEDs, and by Hologram on the LCD |
 | Alarm | 70-100 °C | from here every theme shows the alarm colour |
 | Pump sensor | a board fan header, e.g. `Fan #7` | shown by the System theme, warning below 500 RPM |
 | Night window | from/to (may span midnight), brightness, optional theme | calmer at night |

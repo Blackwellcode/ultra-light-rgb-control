@@ -37,6 +37,7 @@ $readme = [IO.File]::ReadAllText($stagedReadme, $utf8NoBom)
 $readme = $readme -replace 'src="(docs/images/[^"]+)"', ('src="' + $rawBase + '/$1"')
 $readme = $readme -replace '!\[([^\]]*)\]\((docs/images/[^)]+)\)', ('![$1](' + $rawBase + '/$2)')
 $readme = $readme -replace '\[([^\]]*)\]\((docs/[^)]+)\)', ('[$1](' + $blobBase + '/$2)')
+$readme = $readme.Replace('](CHANGELOG.md)', "]($blobBase/CHANGELOG.md)").Replace('](../../releases', "]($repoBase/releases")
 [IO.File]::WriteAllText($stagedReadme, $readme, $utf8NoBom)
 
 $stagedExample = Join-Path $stage 'app\devices.example.json'

@@ -29,7 +29,7 @@ public sealed class KlassikTheme : ITheme
 
     public int FrameMs => 1000;
 
-    public LedLook Led(LedSource source, float tempC) => new(Pal.Gauge(tempC));
+    public LedLook Led(LedSource source, float tempC) => new(Pal.Shown(tempC));
 
     public KlassikTheme()
     {
@@ -38,15 +38,14 @@ public sealed class KlassikTheme : ITheme
         _small = Pal.Font(Pal.Semi, 15);
         _tiny = Pal.Font(Pal.Regular, 10);
 
-        // segment colours depend only on arc position, so the pens are built once
+        // the colours are set on every draw: scale colours and alarm can change while the theme is active
         int segs = (int)(ArcSweep / SegDeg);
         _segPens = new Pen[segs];
         _glowPens = new Pen[segs];
         for (int i = 0; i < segs; i++)
         {
-            var c = Pal.Scale((i + 0.5f) / segs);
-            _segPens[i] = new Pen(c, 9);
-            _glowPens[i] = new Pen(Color.FromArgb(45, c), 17);
+            _segPens[i] = new Pen(Color.White, 9);
+            _glowPens[i] = new Pen(Color.White, 17);
         }
         _loadPen = new Pen(Bright, 3) { StartCap = LineCap.Round, EndCap = LineCap.Round };
         _cpuLine = new Pen(CpuAccent, 2) { LineJoin = LineJoin.Round };
@@ -165,6 +164,13 @@ public sealed class KlassikTheme : ITheme
             // GDI+ throws OutOfMemoryException on near-zero sweeps, so the float remainder is cut off
             int n = 0;
             while (n < _segPens.Length && end - n * SegDeg >= 0.1f) n++;
+            bool alarm = Pal.IsAlarm(t);
+            for (int s = 0; s < n; s++)
+            {
+                var c = alarm ? Pal.Alarm : Pal.Scale((s + 0.5f) / _segPens.Length);
+                _segPens[s].Color = c;
+                _glowPens[s].Color = Color.FromArgb(45, c);
+            }
             // glow without overlap (alpha would stack), solid with slight overlap (hides AA seams)
             for (int s = 0; s < n; s++)
                 g.DrawArc(_glowPens[s], rect, ArcStart + s * SegDeg, Math.Min(SegDeg, end - s * SegDeg));
@@ -181,7 +187,7 @@ public sealed class KlassikTheme : ITheme
             g.DrawArc(_loadPen, Circle(cx, cy, rad - 13), ArcStart, ArcSweep * Math.Clamp(l, 0, 100) / 100f);
 
         // same scale as the arc, so the number and the arc tip always agree
-        _brush.Color = temp is { } tc ? Pal.Gauge(tc) : Dim;
+        _brush.Color = temp is { } tc ? Pal.Shown(tc) : Dim;
         g.DrawString(temp is { } tv ? $"{tv:0}°" : "--", _value, _brush, new PointF(cx + 5, cy - 6), _center);
 
         _brush.Color = Bright;

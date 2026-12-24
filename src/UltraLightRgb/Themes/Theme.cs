@@ -230,6 +230,9 @@ public static class Pal
 
     public static Color Gauge(float tempC) => Scale(Pos(tempC));
 
+    /// <summary>Colour of a temperature as shown: the scale, and from the threshold on the alarm colour.</summary>
+    public static Color Shown(float tempC) => IsAlarm(tempC) ? Alarm : Gauge(tempC);
+
     public static Color Scale(float pos)
     {
         var own = _limits.Colours;
