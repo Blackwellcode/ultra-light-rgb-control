@@ -27,7 +27,7 @@ New-Item -ItemType Directory -Path $stageLicenses -Force | Out-Null
 Copy-Item -Path (Join-Path $root 'licenses\*') -Destination $stageLicenses -Recurse -Force
 
 # Rewrite relative docs/ and image links in the staged copies only; repo files stay relative.
-$repoBase = 'https://github.com/Blackwellcode/UltraLightRgb'
+$repoBase = 'https://github.com/Blackwellcode/ultra-light-rgb-control'
 $blobBase = "$repoBase/blob/main"
 $rawBase = "$repoBase/raw/main"
 $utf8NoBom = New-Object Text.UTF8Encoding($false)
