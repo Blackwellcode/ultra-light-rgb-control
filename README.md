@@ -218,6 +218,12 @@ dotnet test UltraLightRgb.sln -c Release
 .\deploy\package.ps1        # release zip and SHA256SUMS in dist\
 ```
 
+## Support
+
+Ultra Light RGB Control is free. If it replaced a vendor suite on your PC, you can support further development:
+
+<a href="https://buymeacoffee.com/blackwellcode"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=0d1117" alt="Buy me a coffee" height="44"></a>
+
 ## Licence
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). Libraries, protocol sources and trademarks:
